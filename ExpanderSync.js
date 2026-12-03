@@ -776,19 +776,18 @@ function usage(error) {
 	}
 	printOutput(
 		0,
-		"Usage: node ExpanderSync [-e endpoint] [-m 'status'|'sync'|'get'|'put'] [-y elementType,elementType|'ejscript'][-p pathStartsWith]\r\n" +
-			"[-t targetPath] [-v verboseLevel|1] [--cleanFolder] [--noPut] [--ignoreJSONFiles]\r\n" +
+		"Usage: node ExpanderSync [-e endpoint] [-m 'status'|'sync'|'get'|'put'] [-y elementType,elementType|'ejscript'] [-p pathStartsWith]\r\n" +
+			"[-t targetPath] [-v verboseLevel|1] [--cleanFolders] [--noPut] [--ignoreJSONFiles] [--ejscriptCorrectFolder]\r\n" +
+			"[--configFile filename] (JSON file with a \"parameters\" array of command line parameters)\r\n" +
 			"[-f file|folder]* (only process elements stored in these files, relative to current folder or -t)\r\n" +
 			"[--dumpTable tableName fields id-range]\r\n" +
-			"[--escapeCharaceters charsToEscape] [--escapeWith stringToReplaceWith]\r\n" +
-			"[--screenElementNameOnlyFromId id]\r\n" +
-			"[--ignore searchString]* [--includeOnly searchString]*" +
-			"[--screenElementNameOnlyIds id-range]\r\n" +
-			"[--ignore searchString]\r\n" +
-			"[--layout 'expander'|'fetcher'] (fetcher: -e must point to the crmscript_fetcher script, only -m get is supported,\r\n" +
+			"[--escapeCharacters charsToEscape] [--escapeWith stringToReplaceWith]\r\n" +
+			"[--screenElementNameOnlyFromId id] [--screenElementNameOnlyIds id-range]\r\n" +
+			"[--ignore searchString]* [--includeOnly searchString]* [--scrambleSecrets searchStringFilename]*\r\n" +
+			"[--layout 'expander'|'fetcher'] (fetcher: -e must point to the crmscript_fetcher script for -m get (default),\r\n" +
+			"  or to the ExpanderSync script for -m put with -f.\r\n" +
 			"  -y scripts,triggers,screens,screen_choosers,scheduled_tasks,extra_tables, default all)\r\n" +
-			"[--include-blocked-verbs] (fetcher: write blocked_verbs to script .json files, e.g. \"BlockPOST,BlockPUT\")\r\n" +
-			"[--scrambleSecrets searchStringFilename]",
+			"[--include-blocked-verbs] (fetcher: write blocked_verbs to script .json files, e.g. \"BlockPOST,BlockPUT\")",
 	);
 }
 
