@@ -770,7 +770,10 @@ async function doTable(
 }
 
 function usage(error) {
-	if (error) printOutput(0, error);
+	if (error) {
+		printOutput(0, error);
+		process.exitCode = 1;
+	}
 	printOutput(
 		0,
 		"Usage: node ExpanderSync [-e endpoint] [-m 'status'|'sync'|'get'|'put'] [-y elementType,elementType|'ejscript'][-p pathStartsWith]\r\n" +
@@ -784,8 +787,8 @@ function usage(error) {
 			"[--ignore searchString]\r\n" +
 			"[--layout 'expander'|'fetcher'] (fetcher: -e must point to the crmscript_fetcher script, only -m get is supported,\r\n" +
 			"  -y scripts,triggers,screens,screen_choosers,scheduled_tasks,extra_tables, default all)\r\n" +
-			"[--include-blocked-verbs] (fetcher: write blocked_verbs to script .json files, e.g. \"BlockPOST,BlockPUT\")",
-		"[--scrambleSecrets searchStringFilename]",
+			"[--include-blocked-verbs] (fetcher: write blocked_verbs to script .json files, e.g. \"BlockPOST,BlockPUT\")\r\n" +
+			"[--scrambleSecrets searchStringFilename]",
 	);
 }
 
@@ -855,15 +858,16 @@ function loadConfigFile(filename) {
 	let rawdata = fs.readFileSync(filename);
 	let config = JSON.parse(rawdata);
 	if (config.parameters && Array.isArray(config.parameters)) {
-		parseArgs(config.parameters);
+		return parseArgs(config.parameters);
 	}
+	return true;
 }
 
 function parseArgs(myArgs) {
 	for (var i = 0; i < myArgs.length; i++) {
-		if (myArgs[i] === "--configFile" && i + 1 < myArgs.length)
-			loadConfigFile(myArgs[++i]);
-		else if (myArgs[i] === "-e" && i + 1 < myArgs.length)
+		if (myArgs[i] === "--configFile" && i + 1 < myArgs.length) {
+			if (!loadConfigFile(myArgs[++i])) return false;
+		} else if (myArgs[i] === "-e" && i + 1 < myArgs.length)
 			endpoint = myArgs[++i];
 		else if (myArgs[i] === "-m" && i + 1 < myArgs.length) method = myArgs[++i];
 		else if (myArgs[i] === "-p" && i + 1 < myArgs.length)
@@ -907,15 +911,19 @@ function parseArgs(myArgs) {
 			i + 1 < myArgs.length
 		)
 			screenElementNameOnlyIds = calculateIdRange(myArgs[++i], true);
-		else return usage("Error: unknown parameter: " + myArgs[i]);
+		else {
+			usage("Error: unknown parameter: " + myArgs[i]);
+			return false;
+		}
 	}
+	return true;
 }
 
 async function main() {
 	const myArgs = process.argv.slice(2);
 	const methods = ["status", "sync", "get", "put"];
 
-	parseArgs(myArgs);
+	if (!parseArgs(myArgs)) return;
 
 	if (targetPath !== "" && !targetPath.endsWith("/") && !targetPath.endsWith("\\"))
 		targetPath += "/";
